@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0e0f13;
+  color: #f4f4f5;
+  font-family: theme('fontFamily.sans');
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+/* Prevent accidental text selection while tapping cards on touch devices. */
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Safe-area helpers for mobile notches / home indicator. */
+.pt-safe {
+  padding-top: calc(var(--safe-top) + 0.5rem);
+}
+.pb-safe {
+  padding-bottom: calc(var(--safe-bottom) + 0.75rem);
+}
+
+/* Thin scrollbars for the timeline / panels. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2f3a transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #2a2f3a;
+  border-radius: 999px;
+}
+
+@layer components {
+  .card-surface {
+    @apply bg-card border border-line rounded-2xl;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors no-select active:opacity-80;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-black;
+  }
+  .btn-ghost {
+    @apply btn bg-card-2 text-ink border border-line;
+  }
+  .btn-danger {
+    @apply btn bg-danger/15 text-danger border border-danger/40;
+  }
+}
+
+/* Performance / power-saving mode: kill expensive visual effects globally. */
+.perf-mode * {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* Respect the OS reduced-motion preference for CSS transitions/animations.
+   GSAP tweens are additionally gated in code by the useMotionEnabled() hook
+   (reactive to both this media query and Performance Mode); hooks use
+   revertOnUpdate so disabling motion reverts any in-flight tween + inline styles. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
