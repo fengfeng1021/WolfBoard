@@ -52,6 +52,33 @@ npm test            # 引擎 + 狀態流程 + 渲染煙霧測試（含關鍵情�
 
 ---
 
+## 部署（純前端，免後端）
+
+WolfBoard 是 **100% 前端靜態 SPA**：推理引擎在瀏覽器本地運算、狀態存在 localStorage、PWA 只是 Service Worker。**不需要任何後端 / 資料庫**，可直接放在任何靜態托管（GitHub Pages / Netlify / Vercel / Cloudflare Pages）。
+
+### GitHub Pages（已內建自動部署）
+
+1. 建一個**名為 `WolfBoard`** 的 GitHub repo（名稱要和 `vite.config.ts` 的 `base: '/WolfBoard/'` 一致；若用別的 repo 名，改這個 base 即可）。
+2. 推上去：
+   ```bash
+   cd /d D:\Desktop\App\WolfBoard
+   git init && git add -A && git commit -m "WolfBoard MVP"
+   git branch -M main
+   git remote add origin https://github.com/<你的帳號>/WolfBoard.git
+   git push -u origin main
+   ```
+3. 在 GitHub repo → **Settings → Pages → Build and deployment → Source** 選 **GitHub Actions**。
+4. `.github/workflows/deploy-pages.yml` 會自動 typecheck / lint / test / build（用 `GITHUB_PAGES=true` 套上子路徑）並發布。
+5. 網址：`https://<你的帳號>.github.io/WolfBoard/`
+
+> 本機預覽子路徑版本：`GITHUB_PAGES=true npm run build && npm run preview`
+
+### 根網域托管（Netlify / Vercel / Cloudflare Pages）
+
+直接 `npm run build`（base = `/`），把 `dist/` 當輸出目錄即可，不需 `GITHUB_PAGES`。SPA 只有單一路由，無需 404 fallback。
+
+---
+
 ## 專案結構
 
 ```

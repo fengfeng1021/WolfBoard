@@ -19,7 +19,9 @@ export default defineConfig({
         background_color: '#0E0F13',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        // Relative so the installed PWA launches correctly under any base
+        // (root domain OR a GitHub Pages subpath like /WolfBoard/).
+        start_url: '.',
         icons: [
           { src: 'icon.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
