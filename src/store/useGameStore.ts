@@ -83,6 +83,8 @@ interface StoreState {
   // transient UI selection (not persisted)
   selectedPlayer: number | null
   selectedAction: EventType | null
+  /** action-first mode: keep the chosen action selected after each record. */
+  actionSticky: boolean
   pendingRole: Role
   lastEventId: string | null
 
@@ -95,6 +97,7 @@ interface StoreState {
   setSpeaker: (n: number | undefined) => void
   selectPlayer: (n: number | null) => void
   selectAction: (t: EventType | null) => void
+  setActionSticky: (b: boolean) => void
   setPendingRole: (r: Role) => void
   goToPhase: (p: Phase) => void
   advanceDay: () => void
@@ -134,6 +137,7 @@ export const useGameStore = create<StoreState>()(
       scored: [],
       selectedPlayer: null,
       selectedAction: null,
+      actionSticky: false,
       pendingRole: 'seer',
       lastEventId: null,
 
@@ -176,6 +180,7 @@ export const useGameStore = create<StoreState>()(
 
       selectPlayer: (n) => set({ selectedPlayer: n }),
       selectAction: (t) => set({ selectedAction: t }),
+      setActionSticky: (b) => set({ actionSticky: b, selectedAction: b ? get().selectedAction : null }),
       setPendingRole: (r) => set({ pendingRole: r }),
 
       goToPhase: (p) => {
@@ -222,7 +227,13 @@ export const useGameStore = create<StoreState>()(
           note: input.note,
         })
         const events = [...game.events, event]
-        set({ selectedPlayer: null, selectedAction: null, lastEventId: id })
+        // In action-first (sticky) mode keep the action selected for rapid
+        // multi-target tapping; otherwise reset the selection.
+        set({
+          selectedPlayer: null,
+          selectedAction: get().actionSticky ? get().selectedAction : null,
+          lastEventId: id,
+        })
         commit(set, { ...game, events })
       },
 

@@ -13,7 +13,8 @@
     "test": "tsx src/engine/runTests.ts && tsx src/store/storeFlow.test.ts && tsx src/__smoke__/render.test.tsx",
     "test:engine": "tsx src/engine/runTests.ts",
     "test:store": "tsx src/store/storeFlow.test.ts",
-    "test:render": "tsx src/__smoke__/render.test.tsx"
+    "test:render": "tsx src/__smoke__/render.test.tsx",
+    "bench": "tsx src/engine/sim/runBenchmark.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

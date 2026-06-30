@@ -7,7 +7,6 @@ const KEY_TYPES = new Set(['exile', 'wolf_kill', 'witch_poison', 'gun', 'death',
 
 export function ReviewView() {
   const game = useGameStore((s) => s.game)
-  const scored = useGameStore((s) => s.scored)
   const analysis = useGameStore((s) => s.analysis)
   if (!game) return null
 
@@ -61,7 +60,7 @@ export function ReviewView() {
       {/* player status */}
       <section className="card-surface p-4">
         <h3 className="mb-2 text-sm font-semibold text-ink">玩家狀態</h3>
-        <PlayerGrid players={scored} showLean />
+        <PlayerGrid cards={analysis?.cards ?? []} />
       </section>
 
       {/* full timeline */}

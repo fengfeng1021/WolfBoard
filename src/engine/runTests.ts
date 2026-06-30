@@ -148,8 +148,43 @@ function openingScenario() {
     id: 'open',
   })
   const r = analyze(state)
-  check('opening recommends SPEAK / waiting', r.recommendation.action === 'speak')
+  check(
+    'opening does not force a vote (wait/speak)',
+    r.recommendation.action === 'speak' || r.recommendation.action === 'wait',
+    `action=${r.recommendation.action}`,
+  )
+  check('opening has no vote target', r.recommendation.target === undefined)
   check('opening gives non-empty guidance', r.reasonChain.length > 0)
+}
+
+// ---------------------------------------------------------------------------
+// EARLY SINGLE CLAIM — do not invent a push target from too little information
+// ---------------------------------------------------------------------------
+function earlySingleSeerClaimWolfScenario() {
+  section('EARLY: I am wolf, only 1 claims seer; do not force a vote')
+  const state = createGameState({
+    board: '9-standard',
+    myNumber: 8,
+    myRole: 'werewolf',
+    wolfPartners: [2, 4],
+    rules: DEFAULT_RULES,
+    now: 1,
+    id: 'early-single-seer',
+  })
+  state.day = 1
+  state.phase = 'day'
+  state.events = [ev({ day: 1, phase: 'day', actor: 1, type: 'claim_role', roleClaim: 'seer' })]
+
+  const r = analyze(state)
+  const text = [r.recommendation.headline, ...r.reasonChain, ...r.forbiddenLines, r.speechStrategy.shortScript].join(' | ')
+
+  console.log('  headline:', r.recommendation.headline, '| script:', r.speechStrategy.shortScript)
+  check('does not recommend VOTE', r.recommendation.action !== 'vote', `action=${r.recommendation.action}`)
+  check('does not pick random target 3', r.recommendation.target !== 3, `target=${r.recommendation.target}`)
+  check('headline tells user to keep listening', r.recommendation.headline.includes('先聽完'))
+  check('does not invent that 3 attacked me', !text.includes('3 一直踩我'))
+  check('does not say 3 is best to push', !text.includes('3 沒跳身份，最好帶'))
+  check('mentions the real observed fact: 1 claimed seer', text.includes('1 跳預'))
 }
 
 // ---------------------------------------------------------------------------
@@ -220,6 +255,7 @@ function main() {
   fakeSeerScenario()
   deadAccuserScenario()
   openingScenario()
+  earlySingleSeerClaimWolfScenario()
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) process.exit(1)
 }

@@ -74,6 +74,11 @@ async function main() {
 
   check('critical recommendation visible (建議投 9)', html().includes('建議投 9'), html().slice(0, 0))
 
+  // glance cards render grounded info (player 7 claim, player 9 stance/pressure)
+  check('card shows 7 hunter claim (跳獵)', html().includes('跳獵'))
+  check('card shows stance to me (踩我)', html().includes('踩我'))
+  check('card shows pressure count (被踩)', html().includes('被踩'))
+
   // 3. Voting view
   check('voting view renders', html().includes('票數') && html().includes('誰在投'))
 

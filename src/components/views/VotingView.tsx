@@ -113,7 +113,7 @@ export function VotingView() {
                   disabled={voter == null}
                   onClick={() => cast(id)}
                   className={cn(
-                    'relative h-10 min-w-[40px] rounded-lg border px-2 text-sm font-bold tabular-nums no-select active:opacity-80',
+                    'relative h-12 min-w-[44px] rounded-lg border px-2 text-base font-bold tabular-nums no-select active:opacity-80',
                     recTarget === id
                       ? 'border-primary bg-primary/20 text-primary ring-1 ring-primary'
                       : 'border-line bg-card-2 text-ink',
@@ -133,7 +133,7 @@ export function VotingView() {
               disabled={voter == null}
               onClick={() => cast('abstain')}
               className={cn(
-                'h-10 rounded-lg border border-line bg-card-2 px-3 text-sm text-muted no-select active:opacity-80',
+                'h-12 rounded-lg border border-line bg-card-2 px-4 text-base text-muted no-select active:opacity-80',
                 voter == null && 'opacity-40',
               )}
             >

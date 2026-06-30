@@ -40,6 +40,7 @@ export function GamePage() {
 
   if (!game) return null
   const recTarget = analysis?.recommendation.target
+  const cards = analysis?.cards ?? []
 
   const changeView = (v: GameView) => {
     setView(v)
@@ -53,7 +54,7 @@ export function GamePage() {
     <>
       <SpeakerBar players={scored} speaker={speaker} onSelect={setSpeaker} />
       <PlayerGrid
-        players={scored}
+        cards={cards}
         selectedPlayer={selectedPlayer}
         speaker={speaker}
         recommendedTarget={recTarget}
@@ -101,7 +102,7 @@ export function GamePage() {
               <SpeakerBar players={scored} speaker={speaker} onSelect={setSpeaker} />
               <div className="mt-3">
                 <PlayerGrid
-                  players={scored}
+                  cards={cards}
                   selectedPlayer={selectedPlayer}
                   speaker={speaker}
                   recommendedTarget={recTarget}

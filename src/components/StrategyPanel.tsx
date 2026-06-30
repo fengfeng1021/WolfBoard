@@ -53,6 +53,12 @@ export function StrategyPanel({ className }: { className?: string }) {
 
   const conf = confWord(analysis.recommendation.confidence)
   const rec = analysis.recommendation
+  const topWolves = Object.entries(analysis.worlds.wolfProb)
+    .map(([k, v]) => [Number(k), v] as [number, number])
+    .filter(([, v]) => v > 0.001)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+  const factLines = analysis.speechStrategy.lines.filter((l) => l.kind === 'fact')
 
   return (
     <section className={cn('card-surface flex flex-col p-4', className)}>
@@ -148,15 +154,62 @@ export function StrategyPanel({ className }: { className?: string }) {
         {showAdvanced ? '收起進階分析' : '展開進階分析'}
       </button>
       {showAdvanced && (
-        <div className="mt-2 space-y-1 rounded-xl border border-line bg-card-2 p-3">
+        <div className="mt-2 space-y-3 rounded-xl border border-line bg-card-2 p-3 text-xs">
           {analysis.speechStrategy.backupScript && (
-            <p className="text-xs text-muted">備用：{analysis.speechStrategy.backupScript}</p>
+            <p className="text-muted">備用：{analysis.speechStrategy.backupScript}</p>
           )}
-          {analysis.advanced.notes.map((n, i) => (
-            <p key={i} className="text-xs text-muted">
-              • {n}
+
+          {/* hypothesis / possible-world summary */}
+          <div>
+            <div className="mb-1 font-semibold text-ink">推理（{analysis.worlds.level}）</div>
+            <p className="text-muted">
+              可行世界 {analysis.worlds.feasible}/{analysis.worlds.considered}
             </p>
-          ))}
+            {topWolves.length > 0 && (
+              <p className="text-muted">
+                疑狼機率：
+                {topWolves.map(([id, p]) => `${id}=${Math.round(p * 100)}%`).join('、')}
+              </p>
+            )}
+            {analysis.worlds.contradictions.map((c, i) => (
+              <p key={`c${i}`} className="text-danger/90">
+                ⚠ {c}
+              </p>
+            ))}
+            {analysis.worlds.missingEvidence.map((c, i) => (
+              <p key={`mi${i}`} className="text-muted">
+                ? {c}
+              </p>
+            ))}
+          </div>
+
+          {/* action evaluation */}
+          {analysis.actions.length > 0 && (
+            <div>
+              <div className="mb-1 font-semibold text-ink">行動評估</div>
+              {analysis.actions.slice(0, 4).map((a, i) => (
+                <div key={i} className="flex items-center justify-between gap-2 text-muted">
+                  <span>{a.label}</span>
+                  <span className="tabular-nums">
+                    益 {Math.round(a.benefit * 100)} / 險 {Math.round(a.risk * 100)}
+                    {a.tooEarly ? ' · 太早' : ''}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* evidence audit */}
+          {factLines.length > 0 && (
+            <div>
+              <div className="mb-1 font-semibold text-ink">發言依據（每句對應紀錄）</div>
+              {factLines.map((l, i) => (
+                <p key={i} className="text-muted">
+                  「{l.text}」← {l.evidence.map((e) => e.label).join('、')}
+                </p>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>

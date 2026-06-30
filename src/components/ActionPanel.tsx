@@ -55,6 +55,8 @@ function ActionArea({ def, selected, disabled, flashKey, onTap }: ActionAreaProp
 
 export function ActionPanel() {
   const game = useGameStore((s) => s.game)
+  const actionSticky = useGameStore((s) => s.actionSticky)
+  const setActionSticky = useGameStore((s) => s.setActionSticky)
   const { speaker, selectedPlayer, selectedAction, needSpeaker, tapAction } = useRecorder()
 
   const events = game?.events ?? []
@@ -66,13 +68,26 @@ export function ActionPanel() {
 
   return (
     <section className="card-surface p-3">
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-ink">記錄發言</h3>
-        {speaker != null && (
-          <span className="text-xs text-muted">
-            發言者 <b className="text-primary">{speaker}</b>
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {speaker != null && (
+            <span className="text-xs text-muted">
+              發言者 <b className="text-primary">{speaker}</b>
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setActionSticky(!actionSticky)}
+            aria-pressed={actionSticky}
+            className={cn(
+              'rounded-lg border px-2 py-1 text-[11px] font-medium no-select',
+              actionSticky ? 'border-primary bg-primary/15 text-primary' : 'border-line bg-card-2 text-muted',
+            )}
+          >
+            連發{actionSticky ? '中' : ''}
+          </button>
+        </div>
       </div>
 
       {needSpeaker ? (
@@ -81,11 +96,13 @@ export function ActionPanel() {
         </p>
       ) : (
         <p className="mb-2 text-xs text-muted">
-          {selectedAction && selectedPlayer == null
-            ? `已選「${DAY_ACTIONS.find((a) => a.type === selectedAction)?.label}」，點一位玩家`
-            : selectedPlayer != null
-              ? `已選玩家 ${selectedPlayer}，點下面動作`
-              : '先點一位玩家，再點動作'}
+          {actionSticky && selectedAction
+            ? `連發「${DAY_ACTIONS.find((a) => a.type === selectedAction)?.label}」中，連點多位玩家`
+            : selectedAction && selectedPlayer == null
+              ? `已選「${DAY_ACTIONS.find((a) => a.type === selectedAction)?.label}」，點一位玩家`
+              : selectedPlayer != null
+                ? `已選玩家 ${selectedPlayer}，點下面動作`
+                : '先點玩家再點動作，或開「連發」先選動作'}
         </p>
       )}
 
